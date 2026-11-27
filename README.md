@@ -182,10 +182,19 @@ docker run --rm --user "$(id -u):$(id -g)" \
   md2xwiki:local build --config /workspace/xwiki.toml --output /output
 ```
 
-Push a version tag such as `v0.1.0` to run the tests and release a matching
-multi-architecture image to `ghcr.io/<owner>/<repository>:0.1.0`. Set the
-package visibility or grant the intended repositories read access before
-consuming the image.
+Pull requests run the tests and check the title and commit messages against
+Conventional Commits. Require `test` and `release / Conventional Commits` in
+the `main` branch ruleset to enforce both checks before merging.
+
+After tests pass on `main`, the shared release workflow calculates the next
+version from the commits since the last release. A breaking change bumps major,
+`feat` bumps minor, and `fix` or `perf` bumps patch. Each new release publishes
+a multi-architecture image to `ghcr.io/<owner>/<repository>` with matching
+version and `latest` tags, then creates the GitHub release and Git tag. For
+example, Git tag `v1.2.3` corresponds to image tag `1.2.3`. Set the package
+visibility or grant the intended repositories read access before consuming the
+image.
+[Shared release workflow](https://github.com/axillusion/build-tools#semantic-release-semantic-releaseyml)
 
 Call [the reusable XWiki workflow](https://github.com/axillusion/build-tools)
 from the repository that holds the Markdown and TOML. Pass the released image

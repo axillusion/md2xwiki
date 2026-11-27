@@ -1,8 +1,10 @@
 name: Test and release md2xwiki
 
 on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   push:
-    tags: ['v*']
+    branches: [main]
 
 permissions:
   contents: read
@@ -25,12 +27,10 @@ jobs:
 
   release:
     needs: test
-    uses: axillusion/build-tools/.github/workflows/docker-build-and-push.yml@main
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.test.result == 'success') }}
+    uses: axillusion/build-tools/.github/workflows/semantic-release.yml@main
     permissions:
-      contents: read
+      contents: write
       packages: write
     with:
       image: ${{ needs.test.outputs.image }}
-      add_latest: false
-    secrets:
-      registry_token: ${{ secrets.GITHUB_TOKEN }}
