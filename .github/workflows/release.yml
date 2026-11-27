@@ -1,0 +1,36 @@
+name: Test and release md2xwiki
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[test]'
+      - run: python -m pytest
+      - id: image
+        shell: bash
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: test
+    uses: axillusion/build-tools/.github/workflows/docker-build-and-push.yml@main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: ${{ needs.test.outputs.image }}
+      add_latest: false
+    secrets:
+      registry_token: ${{ secrets.GITHUB_TOKEN }}
